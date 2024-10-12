@@ -1,0 +1,127 @@
+from fastapi import APIRouter, status, Depends
+from Database.Models.templates import (
+    Templates,
+    TemplateCreateModel,
+    TemplateUpdateModel,
+    TemplateResponseModel,
+)
+from uuid import UUID
+from Helper.oauth2 import get_current_user
+from typing import Optional
+import uuid
+
+router = APIRouter(prefix="/templates", tags=["Templates"])
+
+
+@router.get(
+    "/",
+    status_code=status.HTTP_200_OK,
+    response_model=Optional[list[TemplateResponseModel]],
+)
+def listAllTemplates(current_user: UUID = Depends(get_current_user)):
+    return list(
+        Templates.select()
+        .where(Templates.user_id == current_user.id)
+        .order_by(Templates.created_at.desc())
+        .dicts()
+    )
+
+
+@router.get(
+    "/{id}",
+    status_code=status.HTTP_200_OK,
+    response_model=Optional[TemplateResponseModel],
+)
+def getTemplate(id: UUID, current_user: UUID = Depends(get_current_user)):
+    return (
+        Templates.select()
+        .where(
+            Templates.id == id,
+            Templates.user_id == current_user.id,
+        )
+        .dicts()
+        .get_or_none()
+    )
+
+
+@router.post(
+    "/", status_code=status.HTTP_201_CREATED, response_model=TemplateResponseModel
+)
+def createTemplate(
+    template: TemplateCreateModel,
+    current_user: UUID = Depends(get_current_user),
+):
+    if template.user_id is None:
+        template.user_id = current_user.id
+    template = Templates.create(**dict(template))
+
+    return (
+        Templates.select()
+        .where(Templates.id == str(uuid.UUID(int=template.id)), Templates.status == 1)
+        .dicts()
+        .get_or_none()
+    )
+
+
+@router.put(
+    "/{id}", status_code=status.HTTP_202_ACCEPTED, response_model=TemplateResponseModel
+)
+def updateTemplate(
+    id: UUID,
+    template: TemplateUpdateModel,
+    current_user: UUID = Depends(get_current_user),
+):
+    Templates.update(template.dict(exclude_defaults=True)).where(
+        Templates.id == id,
+        Templates.status == 1,
+        Templates.user_id == current_user.id,
+    ).execute()
+    return (
+        Templates.select()
+        .where(
+            Templates.id == id,
+            Templates.status == 1,
+            Templates.user_id == current_user.id,
+        )
+        .dicts()
+        .get_or_none()
+    )
+
+
+@router.put(
+    "/{id}/mark-active",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=TemplateResponseModel,
+)
+def updateTemplate(
+    id: UUID,
+    current_user: UUID = Depends(get_current_user),
+):
+    Templates.update(status=1).where(
+        Templates.id == id,
+        Templates.status == 0,
+        Templates.user_id == current_user.id,
+    ).execute()
+    return (
+        Templates.select()
+        .where(
+            Templates.id == id,
+            Templates.status == 1,
+            Templates.user_id == current_user.id,
+        )
+        .dicts()
+        .get_or_none()
+    )
+
+
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def deleteTemplate(id: UUID, current_user: UUID = Depends(get_current_user)):
+    return (
+        Templates.update(status=0)
+        .where(
+            Templates.id == id,
+            Templates.status == 1,
+            Templates.user_id == current_user.id,
+        )
+        .execute()
+    )
