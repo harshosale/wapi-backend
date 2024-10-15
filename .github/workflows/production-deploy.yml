@@ -1,0 +1,29 @@
+name: Deploying to production
+
+concurrency: production
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deployment:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: ssh setup
+        run: |
+          mkdir ~/.ssh/
+          echo ${{ secrets.HARSHAD_PRIVATE_KEY }} > ~/.ssh/id_ed25519
+          chmod 400 ~/.ssh/id_ed25519
+          echo ${{ secrets.HARSHAD_PUBLIC_KEY }} > ~/.ssh/id_ed25519.pub
+      - uses: actions/checkout@v3
+      - name: Setup Python
+        uses: actions/setup-python@v3
+        with:
+          python-version: "3.12"
+
+      - name: Deploying to Production
+        run: |
+          ssh ubuntu@13.232.34.48 "cd wapi-backend;git pull;sudo docker-compose -f docker-compose-prod.yml up -d --build;"
