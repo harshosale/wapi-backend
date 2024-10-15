@@ -20,6 +20,9 @@ def send_message(current_user, mobile, message, image=None, file=None, file_type
                 status_code = 200
                 message = "success"
                 break
+            if "Not logged in" in line:
+                message = "Whatsapp Not logged in"
+                status_code = 400
 
     os.remove("send_output.txt")
 

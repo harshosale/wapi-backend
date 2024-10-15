@@ -4,6 +4,7 @@ from pydantic import BaseModel, constr
 from uuid import uuid4, UUID
 from datetime import datetime
 from typing import Optional
+import playhouse.postgres_ext
 
 
 class Templates(dbBaseModel):
@@ -11,6 +12,8 @@ class Templates(dbBaseModel):
     user_id = peewee.UUIDField()
     name = peewee.CharField()
     content = peewee.TextField()
+    params = playhouse.postgres_ext.BinaryJSONField(null=True)
+    image = peewee.CharField(null=True)
     status = peewee.SmallIntegerField(default=1)
     created_at = peewee.DateTimeField(default=datetime.now())
     updated_at = peewee.DateTimeField(default=datetime.now())
@@ -20,11 +23,15 @@ class TemplateCreateModel(BaseModel):
     user_id: Optional[UUID] = None
     name: constr(min_length=1, max_length=255)
     content: constr(min_length=1)
+    params: Optional[dict] = None
+    image: Optional[str] = None
 
 
 class TemplateUpdateModel(BaseModel):
     name: Optional[constr(min_length=1, max_length=255)] = None
     content: Optional[constr(min_length=1)] = None
+    params: Optional[dict] = None
+    image: Optional[str] = None
 
 
 class TemplateResponseModel(BaseModel):
@@ -32,6 +39,8 @@ class TemplateResponseModel(BaseModel):
     user_id: UUID
     name: str
     content: str
+    params: Optional[dict] = None
+    image: Optional[str] = None
     status: int
     created_at: datetime
     updated_at: datetime

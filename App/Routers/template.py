@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status, Depends
+from fastapi import APIRouter, status, Depends, HTTPException
 from Database.Models.templates import (
     Templates,
     TemplateCreateModel,
@@ -53,6 +53,15 @@ def createTemplate(
 ):
     if template.user_id is None:
         template.user_id = current_user.id
+
+    if (
+        Templates.select()
+        .where(Templates.name == template.name, Templates.user_id == template.user_id)
+        .dicts()
+        .get_or_none()
+    ) is not None:
+        raise HTTPException(status_code=400, detail="Template Name already exists")
+
     template = Templates.create(**dict(template))
 
     return (
@@ -71,11 +80,29 @@ def updateTemplate(
     template: TemplateUpdateModel,
     current_user: UUID = Depends(get_current_user),
 ):
+
+    if (
+        template.name is not None
+        and (
+            Templates.select()
+            .where(
+                Templates.id != id,
+                Templates.name == template.name,
+                Templates.user_id == current_user.id,
+            )
+            .dicts()
+            .get_or_none()
+        )
+        is not None
+    ):
+        raise HTTPException(status_code=400, detail="Template Name already exists")
+
     Templates.update(template.dict(exclude_defaults=True)).where(
         Templates.id == id,
         Templates.status == 1,
         Templates.user_id == current_user.id,
     ).execute()
+
     return (
         Templates.select()
         .where(

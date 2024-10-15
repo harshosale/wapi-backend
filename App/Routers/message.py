@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status, Depends
+from fastapi import APIRouter, status, Depends, HTTPException
 
 from Database.Models.messages import MessageModel, Message
 from Database.Models.templates import Templates
@@ -21,8 +21,6 @@ def sendMessage(
     message: MessageModel,
     current_user: UUID = Depends(get_current_user),
 ):
-    params = {}
-
     if message.template:
         if type(message.template) == UUID:
             template = (
@@ -46,18 +44,28 @@ def sendMessage(
                 .dicts()
                 .get()
             )
+    if template is None:
+        raise HTTPException(status_code=400, detail="Template not Found")
 
-        params["message"] = template["content"]
+    content = template["content"].replace("{{", "{").replace("}}", "}")
+    image = template["image"]
+    if image:
+        image = f"/files/{image}"
+
+    response = None
+
     for param in message.params:
-        if type(param) == int:
-            if message.message:
-                send_message(current_user, param, message.message)
-            else:
-                if params["message"] is None:
-                    raise "No message or Template passed"
-                send_message(current_user, param, params["message"])
+        if param.data:
+            formatted_message = content.format(**param.data)
+        else:
+            formatted_message = content
 
-        if type(param) == Message:
-            send_message(current_user, param.phone, param.message)
+        response = send_message(
+            current_user, param.phone, formatted_message, image=image
+        )
 
-    return {"message": "success"}
+    if response and response["status_code"] != 200:
+        raise HTTPException(
+            status_code=response["status_code"], detail=response["message"]
+        )
+    return {"status_code": 200, "message": response["message"]}

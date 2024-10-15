@@ -2,7 +2,7 @@ from fastapi import FastAPI, status
 from Database.database import database
 from fastapi.middleware.cors import CORSMiddleware
 from Database.create_tables import create_not_existence_tables, create_super_admin
-from Routers import user, auth, qr, template, message
+from Routers import user, auth, qr, template, message, file
 from Database.Models.roots import RootResponseModel
 
 
@@ -32,6 +32,7 @@ wapi = FastAPI(lifespan=lifespan)
 wapi.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
+    # allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -57,3 +58,4 @@ wapi.include_router(user.router)
 wapi.include_router(template.router)
 wapi.include_router(message.router)
 wapi.include_router(qr.router)
+wapi.include_router(file.router)

@@ -1,6 +1,7 @@
 from Database.Models.base_model import BaseModel
 from Database.database import database
 from Database.Models.users import Users, UserCreateModel, PriceList, PriceModel
+import os
 
 
 def create_not_existence_tables():
@@ -29,3 +30,9 @@ def create_super_admin():
             ),
             type="super_admin"
         )
+
+    if not os.path.exists("/creds"):
+        os.mkdir("/creds")
+
+    if not os.path.exists("/files"):
+        os.mkdir("/files")
