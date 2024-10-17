@@ -10,7 +10,7 @@ router = APIRouter(prefix="/files", tags=["File"])
 
 @router.get(
     "/{id}",
-    status_code=status.HTTP_201_CREATED,
+    status_code=status.HTTP_200_OK,
 )
 def uploadFile(
     id: str,
@@ -39,6 +39,7 @@ def uploadFile(
         "heic",
         "heif",
         "heics",
+        "svg"
     ]:
         raise HTTPException(status_code=400, detail="Not a valid Image")
 

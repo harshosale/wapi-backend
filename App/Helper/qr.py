@@ -19,8 +19,9 @@ def build_qr_from_login(user_id):
             logged = 0
             with open("../tmp/login.txt", "r") as f:
                 for i in f.readlines()[-1 - 30 : -1]:
-                    if "Logged in" in i:
+                    if "Logged in" in i or 'use "logout" command first' in i:
                         logged = 1
+
                     b.write(str(i))
                     content += str(i)
             update_data = {"logged": logged} if logged else {"content": content}

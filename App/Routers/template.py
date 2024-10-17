@@ -22,7 +22,7 @@ def listAllTemplates(current_user: UUID = Depends(get_current_user)):
     return list(
         Templates.select()
         .where(Templates.user_id == current_user.id)
-        .order_by(Templates.created_at.desc())
+        .order_by(Templates.status.desc(), Templates.updated_at.desc())
         .dicts()
     )
 
@@ -143,12 +143,8 @@ def updateTemplate(
 
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 def deleteTemplate(id: UUID, current_user: UUID = Depends(get_current_user)):
-    return (
-        Templates.update(status=0)
-        .where(
-            Templates.id == id,
-            Templates.status == 1,
-            Templates.user_id == current_user.id,
-        )
-        .execute()
-    )
+    Templates.update(status=0).where(
+        Templates.id == id,
+        Templates.status == 1,
+        Templates.user_id == current_user.id,
+    ).execute()

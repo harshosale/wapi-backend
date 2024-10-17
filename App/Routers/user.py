@@ -75,8 +75,6 @@ def updateUser(
 
 @router.delete("/", status_code=status.HTTP_204_NO_CONTENT)
 def deleteUser(current_user: UUID = Depends(get_current_user)):
-    return (
-        Users.update(status=0)
-        .where(Users.id == current_user.id, Users.status == 1)
-        .execute()
-    )
+    Users.update(status=0).where(
+        Users.id == current_user.id, Users.status == 1
+    ).execute()

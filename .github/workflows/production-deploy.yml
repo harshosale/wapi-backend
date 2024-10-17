@@ -18,11 +18,6 @@ jobs:
           echo ${{ secrets.HARSHAD_PRIVATE_KEY }} > ~/.ssh/id_ed25519
           chmod 400 ~/.ssh/id_ed25519
           echo ${{ secrets.HARSHAD_PUBLIC_KEY }} > ~/.ssh/id_ed25519.pub
-      - uses: actions/checkout@v3
-      - name: Setup Python
-        uses: actions/setup-python@v3
-        with:
-          python-version: "3.12"
 
       - name: Deploying to Production
         run: |
