@@ -6,6 +6,8 @@ services:
       - 8888:8888
     volumes:
       - ./:/usr/src/wapi
+      - creds:/creds
+      - files:/files
     depends_on:
       - postgres
     command: uvicorn main:wapi --host 0.0.0.0 --port 8888 --reload
@@ -34,4 +36,8 @@ services:
 
 volumes:
   postgres-db:
+    driver: local
+  creds:
+    driver: local
+  files:
     driver: local

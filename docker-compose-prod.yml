@@ -9,6 +9,9 @@ services:
     command: uvicorn main:wapi --host 0.0.0.0 --port 8888
     env_file:
       - ./.env.prod
+    volumes:
+      - creds:/creds
+      - files:/files
 
   postgres:
     image: postgres
@@ -24,4 +27,8 @@ services:
 
 volumes:
   postgres-db:
+    driver: local
+  creds:
+    driver: local
+  files:
     driver: local
