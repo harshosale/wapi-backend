@@ -44,13 +44,17 @@ def sendMessage(
                 .dicts()
                 .get()
             )
+
     if template is None:
         raise HTTPException(status_code=400, detail="Template not Found")
 
     content = template["content"].replace("{{", "{").replace("}}", "}")
-    image = template["image"]
-    if image:
-        image = f"/files/{image}"
+
+    file = template["file"]
+    file_type = template["file_type"]
+
+    if file:
+        file = f"/files/{file}"
 
     response = None
 
@@ -59,9 +63,12 @@ def sendMessage(
             formatted_message = content.format(**param.data)
         else:
             formatted_message = content
-
         response = send_message(
-            current_user, param.phone, formatted_message, image=image
+            current_user,
+            param.phone,
+            formatted_message,
+            file=file,
+            file_type=file_type,
         )
 
     if response and response["status_code"] != 200:

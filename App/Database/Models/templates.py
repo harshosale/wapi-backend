@@ -13,7 +13,8 @@ class Templates(dbBaseModel):
     name = peewee.CharField()
     content = peewee.TextField()
     params = playhouse.postgres_ext.BinaryJSONField(null=True)
-    image = peewee.CharField(null=True)
+    file = peewee.CharField(null=True)
+    file_type = peewee.CharField(null=True)
     status = peewee.SmallIntegerField(default=1)
     created_at = peewee.DateTimeField(default=datetime.now())
     updated_at = peewee.DateTimeField(default=datetime.now())
@@ -24,14 +25,16 @@ class TemplateCreateModel(BaseModel):
     name: constr(min_length=1, max_length=255)
     content: constr(min_length=1)
     params: Optional[dict] = None
-    image: Optional[str] = None
+    file: Optional[str] = None
+    file_type: Optional[str] = None
 
 
 class TemplateUpdateModel(BaseModel):
     name: Optional[constr(min_length=1, max_length=255)] = None
     content: Optional[constr(min_length=1)] = None
     params: Optional[dict] = None
-    image: Optional[str] = None
+    file: Optional[str] = None
+    file_type: Optional[str] = None
 
 
 class TemplateResponseModel(BaseModel):
@@ -40,7 +43,8 @@ class TemplateResponseModel(BaseModel):
     name: str
     content: str
     params: Optional[dict] = None
-    image: Optional[str] = None
+    file: Optional[str] = None
+    file_type: Optional[str] = None
     status: int
     created_at: datetime
     updated_at: datetime

@@ -2,11 +2,11 @@ import os
 from Database.Models.api_calls import mark_api_call
 
 
-def send_message(current_user, mobile, message, image=None, file=None, file_type=None):
-    if file:
-        command = f"npx mudslide@latest -c '/creds/{current_user.id}' send-file --type {file_type} {mobile} '{message}' {file} > send_output.txt"
-    elif image:
-        command = f"npx mudslide@latest -c '/creds/{current_user.id}' send-image --caption '{message}' {mobile} {image}  > send_output.txt"
+def send_message(current_user, mobile, message, file=None, file_type=None):
+    if file_type == "image":
+        command = f"npx mudslide@latest -c '/creds/{current_user.id}' send-image --caption '{message}' {mobile} '{file}'  > send_output.txt"
+    elif file:
+        command = f"npx mudslide@latest -c '/creds/{current_user.id}' send-file --type '{file_type}' --caption '{message}' {mobile} '{file}' > send_output.txt"
     else:
         command = f"npx mudslide@latest -c '/creds/{current_user.id}' send {mobile} '{message}' > send_output.txt"
     os.system(command)
@@ -32,7 +32,8 @@ def send_message(current_user, mobile, message, image=None, file=None, file_type
         {
             "mobile": mobile,
             "message": message,
-            "image": image,
+            "file": file,
+            "file_type": file_type,
             "file": file,
         },
         str(status_code),
