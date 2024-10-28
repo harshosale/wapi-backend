@@ -1,6 +1,6 @@
 import peewee
 from Database.Models.base_model import BaseModel as dbBaseModel
-from pydantic import BaseModel, EmailStr, constr, conint, validator, Json
+from pydantic import BaseModel, EmailStr, constr, conint, validator
 from uuid import uuid4, UUID
 from datetime import datetime
 from typing import Optional
@@ -43,12 +43,9 @@ class UserCreateModel(BaseModel):
     password: constr(min_length=8, max_length=16)
     country_code: conint(gt=0, lt=300) = None
     mobile_number: conint(gt=999_999_999, lt=9_999_999_999) = None
-    fixed_price: dict = PriceList(
-        message=PriceModel(price=0.2, limit=100000, used=0)
-    ).dict()
-    variable_price: dict = PriceList(
-        message=PriceModel(price=0.5, limit=10000, used=0)
-    ).dict()
+    fixed_price: dict
+    variable_price: dict
+    credit_limit: int
 
     @validator("password")
     def hash_password(cls, password):
@@ -62,6 +59,8 @@ class UserUpdateModel(BaseModel):
     mobile_number: Optional[conint(gt=999_999_999, lt=9_999_999_999)] = None
     fixed_price: Optional[PriceList] = None
     variable_price: Optional[PriceList] = None
+    wallet: Optional[float] = None
+    credit_limit: Optional[int] = None
 
     @validator("password")
     def hash_password(cls, password):

@@ -1,6 +1,5 @@
 from fastapi import APIRouter, status, Depends, HTTPException
-
-from Database.Models.messages import MessageModel, Message
+from Database.Models.messages import MessageModel
 from Database.Models.templates import Templates
 from Helper.whatsapp import send_message
 from uuid import UUID
@@ -49,6 +48,7 @@ def sendMessage(
         raise HTTPException(status_code=400, detail="Template not Found")
 
     content = template["content"].replace("{{", "{").replace("}}", "}")
+    params = list((template["params"] or {}).keys())
 
     file = template["file"]
     file_type = template["file_type"]
@@ -59,10 +59,18 @@ def sendMessage(
     response = None
 
     for param in message.params:
-        if param.data:
+        if params:
+            if not param.data:
+                raise HTTPException(status_code=400, detail="Missing Param Values")
+            for variable in params:
+                if variable not in param.data:
+                    raise HTTPException(status_code=400, detail="Missing Param Values")
+
+        if params:
             formatted_message = content.format(**param.data)
         else:
             formatted_message = content
+
         response = send_message(
             current_user,
             param.phone,
@@ -71,8 +79,9 @@ def sendMessage(
             file_type=file_type,
         )
 
-    if response and response["status_code"] != 200:
-        raise HTTPException(
-            status_code=response["status_code"], detail=response["message"]
-        )
+        if response and response["status_code"] != 200:
+            raise HTTPException(
+                status_code=response["status_code"], detail=response["message"]
+            )
+
     return {"status_code": 200, "message": response["message"]}

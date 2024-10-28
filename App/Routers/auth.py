@@ -11,7 +11,9 @@ from Helper.oauth2 import create_access_token
 router = APIRouter(tags=["Authentication"])
 
 
-@router.post("/login", response_model=LoginResponse)
+@router.post(
+    "/login", status_code=status.HTTP_201_CREATED, response_model=LoginResponse
+)
 def login(login_data: LoginData):
     user = Users.select().where(Users.email == login_data.email).get_or_none()
     if not user:

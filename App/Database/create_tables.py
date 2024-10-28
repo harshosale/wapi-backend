@@ -21,11 +21,12 @@ def create_super_admin():
                     country_code=91,
                     mobile_number=9381714974,
                     fixed_price=PriceList(
-                        message=PriceModel(price=0.2, limit=100000, used=0)
+                        message=PriceModel(price=0.4, limit=100000, used=0)
                     ).dict(),
                     variable_price=PriceList(
-                        message=PriceModel(price=0.5, limit=10000, used=0)
+                        message=PriceModel(price=0.4, limit=100000, used=0)
                     ).dict(),
+                    credit_limit=100,
                 )
             ),
             type="super_admin"

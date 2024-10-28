@@ -8,6 +8,8 @@ class EnvironmentVariables(BaseSettings):
     DATABASE_PASSWORD: str
     DATABASE_HOST: str
     DATABASE_PORT: int
+    CACHE_HOST: str
+    CACHE_PORT: int
     SECRET_KEY: str
     ALGORITHM: str
     TOKEN_EXPIRE_AFTER_MINS: int

@@ -17,6 +17,7 @@ def fetchFile(
     id: str,
     current_user: UUID = Depends(get_current_user),
 ):
+    # check with FileResponse
     extension = id.split(".")[-1]
 
     if extension in IMAGE_EXTENSIONS:

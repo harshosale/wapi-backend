@@ -1,4 +1,4 @@
-from pydantic import BaseModel, conint
+from pydantic import BaseModel, conint, constr
 from uuid import UUID
 from typing import List, Union, Optional
 
@@ -10,4 +10,4 @@ class Message(BaseModel):
 
 class MessageModel(BaseModel):
     params: List[Message]
-    template: Union[UUID, str]
+    template: Union[UUID, constr(min_length=1)]

@@ -30,11 +30,14 @@ def send_message(current_user, mobile, message, file=None, file_type=None):
         current_user.id,
         "send_message",
         {
-            "mobile": mobile,
-            "message": message,
-            "file": file,
-            "file_type": file_type,
-            "file": file,
+            parameter: value
+            for parameter, value in {
+                "mobile": mobile,
+                "message": message,
+                "file": file,
+                "file_type": file_type,
+            }.items()
+            if value
         },
         str(status_code),
     )

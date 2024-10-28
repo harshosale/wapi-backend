@@ -6,12 +6,18 @@ services:
       - 8888:8888
     depends_on:
       - postgres
+      - redis
     command: uvicorn main:wapi --host 0.0.0.0 --port 8888
     env_file:
       - ./.env.prod
     volumes:
       - creds:/creds
       - files:/files
+
+  redis:
+    image: redis
+    ports:
+      - 5555:6379
 
   postgres:
     image: postgres

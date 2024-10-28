@@ -9,6 +9,7 @@ from uuid import UUID
 from Helper.oauth2 import get_current_user
 from typing import Optional
 import uuid
+import re
 
 router = APIRouter(prefix="/templates", tags=["Templates"])
 
@@ -62,6 +63,21 @@ def createTemplate(
     ) is not None:
         raise HTTPException(status_code=400, detail="Template Name already exists")
 
+    variables = list(
+        varibales.groups()[0]
+        for varibales in re.finditer("{{([A-Za-z0-9_]+)}}", template.content)
+    )
+
+    if variables:
+        if not template.params:
+            raise HTTPException(status_code=400, detail="Content Params Missing")
+
+        for variable in variables:
+            if template.params.get(variable) is None:
+                raise HTTPException(
+                    status_code=400, detail="All Content Params Not Included"
+                )
+
     template = Templates.create(**dict(template))
 
     return (
@@ -96,6 +112,22 @@ def updateTemplate(
         is not None
     ):
         raise HTTPException(status_code=400, detail="Template Name already exists")
+
+    if template.content:
+        variables = list(
+            varibales.groups()[0]
+            for varibales in re.finditer("{{([A-Za-z0-9_]+)}}", template.content)
+        )
+
+        if variables:
+            if not template.params:
+                raise HTTPException(status_code=400, detail="Content Params Missing")
+
+            for variable in variables:
+                if template.params.get(variable) is None:
+                    raise HTTPException(
+                        status_code=400, detail="All Content Params Not Included"
+                    )
 
     Templates.update(template.dict(exclude_defaults=True)).where(
         Templates.id == id,

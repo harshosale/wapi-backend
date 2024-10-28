@@ -10,9 +10,15 @@ services:
       - files:/files
     depends_on:
       - postgres
+      - redis
     command: uvicorn main:wapi --host 0.0.0.0 --port 8888 --reload
     env_file:
       - ./.env
+
+  redis:
+    image: redis
+    ports:
+      - 5555:6379
 
   postgres:
     image: postgres

@@ -4,8 +4,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from Database.create_tables import create_not_existence_tables, create_super_admin
 from Routers import user, auth, qr, template, message, file, pan
 from Database.Models.roots import RootResponseModel
-
-
 from fastapi import FastAPI
 import time
 from contextlib import asynccontextmanager
