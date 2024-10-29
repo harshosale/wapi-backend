@@ -9,7 +9,7 @@ def generate_qr(user_id):
 
 def logout_qr(user_id):
     pre_cleanup()
-    os.system(f"npx mudslide@latest -c '/creds/{user_id}' logout")
+    os.system(f"""npx mudslide@latest -c "/creds/{user_id}" logout""")
 
 
 def build_qr_from_login(user_id):
