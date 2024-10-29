@@ -24,7 +24,8 @@ def send_message(current_user, mobile, message, file=None, file_type=None):
                 message = "Whatsapp Not logged in"
                 status_code = 400
 
-    os.remove("send_output.txt")
+    if os.path.exists("send_output.txt"):
+        os.remove("send_output.txt")
 
     mark_api_call(
         current_user.id,

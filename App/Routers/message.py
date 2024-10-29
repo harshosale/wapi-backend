@@ -84,4 +84,4 @@ def sendMessage(
                 status_code=response["status_code"], detail=response["message"]
             )
 
-    return {"status_code": 200, "message": response["message"]}
+    return {"status_code": response["status_code"], "message": response["message"]}
