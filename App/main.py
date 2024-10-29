@@ -5,8 +5,9 @@ from Database.create_tables import create_not_existence_tables, create_super_adm
 from Routers import user, auth, qr, template, message, file, pan
 from Database.Models.roots import RootResponseModel
 from fastapi import FastAPI
-import time
+import time, sentry_sdk
 from contextlib import asynccontextmanager
+from Helper.env import envVars
 
 
 API_VERSION = "0.1.0"
@@ -24,6 +25,13 @@ async def lifespan(wapi: FastAPI):
     if not database.is_closed():
         database.close()
 
+
+sentry_sdk.init(
+    dsn=envVars.SENTRY_ENDPOINT,
+    environment=envVars.WAPI_BACKEND_ENV,
+    traces_sample_rate=1.0,
+    profiles_sample_rate=1.0,
+)
 
 wapi = FastAPI(lifespan=lifespan)
 

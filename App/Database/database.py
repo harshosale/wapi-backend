@@ -27,4 +27,4 @@ PostgresDB = {
         autorollback=True,
     ),
 }
-database = PostgresDB[envVars.FINAS_BACKEND_ENV]
+database = PostgresDB[envVars.WAPI_BACKEND_ENV]

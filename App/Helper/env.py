@@ -2,7 +2,7 @@ from pydantic_settings import BaseSettings
 
 
 class EnvironmentVariables(BaseSettings):
-    FINAS_BACKEND_ENV: str
+    WAPI_BACKEND_ENV: str
     DATABASE_NAME: str
     DATABASE_USER: str
     DATABASE_PASSWORD: str
@@ -14,6 +14,7 @@ class EnvironmentVariables(BaseSettings):
     ALGORITHM: str
     TOKEN_EXPIRE_AFTER_MINS: int
     CREDENTIALS_PATH: str = "/creds"
+    SENTRY_ENDPOINT: str
 
     class Config:
         env_file = ".env"

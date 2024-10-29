@@ -32,7 +32,14 @@ def send_message(current_user, mobile, message, file=None, file_type=None):
             response += str(line)
 
     if status_code == 500:
-        notify_super_admin(response)
+        print(
+            ":::::::::::::::::\n:::::::::::::::::\n:::::::::::::::::\n:::::::::::::::::\n:::::::::::::::::\n:::::::::::::::::"
+        )
+        # notify_super_admin(response)
+        print(response)
+        print(
+            ":::::::::::::::::\n:::::::::::::::::\n:::::::::::::::::\n:::::::::::::::::\n:::::::::::::::::\n:::::::::::::::::"
+        )
 
     if os.path.exists(f"{file_name}"):
         os.remove(f"{file_name}")
@@ -56,14 +63,14 @@ def send_message(current_user, mobile, message, file=None, file_type=None):
     return {"status_code": status_code, "message": message}
 
 
-def notify_super_admin(message):
-    user = (
-        Users.select()
-        .where(Users.type == "super_admin", Users.status == 1)
-        .dicts()
-        .get_or_none()
-    )
+# def notify_super_admin(message):
+#     user = (
+#         Users.select()
+#         .where(Users.type == "super_admin", Users.status == 1)
+#         .dicts()
+#         .get_or_none()
+#     )
 
-    command = f"""npx mudslide@latest -c "/creds/{user["id"]}" send {str(user["country_code"]) + str(user["mobile_number"])} "{message}" """
+#     command = f"""npx mudslide@latest -c "/creds/{user["id"]}" send {str(user["country_code"]) + str(user["mobile_number"])} "{message}" """
 
-    os.system(command)
+#     os.system(command)
