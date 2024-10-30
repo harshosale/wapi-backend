@@ -1,9 +1,6 @@
 services:
   wapi:
     build: .
-    container_name: wapi_api
-    ports:
-      - 8888:8888
     depends_on:
       - postgres
       - redis
@@ -13,6 +10,15 @@ services:
     volumes:
       - creds:/creds
       - files:/files
+
+  nginx:
+    image: nginx
+    volumes:
+      - ./nginx:/etc/nginx/conf.d
+    depends_on:
+      - wapi
+    ports:
+      - 8888:8888
 
   redis:
     image: redis

@@ -1,9 +1,6 @@
 services:
   wapi:
     build: .
-    container_name: wapi
-    ports:
-      - 8888:8888
     volumes:
       - ./:/usr/src/wapi
       - creds:/creds
@@ -14,6 +11,15 @@ services:
     command: uvicorn main:wapi --host 0.0.0.0 --port 8888 --reload
     env_file:
       - ./.env
+
+  nginx:
+    image: nginx
+    volumes:
+      - ./nginx:/etc/nginx/conf.d
+    depends_on:
+      - wapi
+    ports:
+      - 8888:8888
 
   redis:
     image: redis
