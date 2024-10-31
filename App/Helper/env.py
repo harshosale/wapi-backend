@@ -13,8 +13,12 @@ class EnvironmentVariables(BaseSettings):
     SECRET_KEY: str
     ALGORITHM: str
     TOKEN_EXPIRE_AFTER_MINS: int
-    CREDENTIALS_PATH: str = "/creds"
     SENTRY_ENDPOINT: str
+    RABBITMQ_DEFAULT_PASS: str
+    RABBITMQ_DEFAULT_USER: str
+    RABBITMQ_DEFAULT_VHOST: str
+    RABBITMQ_DEFAULT_PORT: int
+    CREDENTIALS_PATH: str = "/creds"
 
     class Config:
         env_file = ".env"

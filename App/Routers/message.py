@@ -1,10 +1,10 @@
 from fastapi import APIRouter, status, Depends, HTTPException
 from Database.Models.messages import MessageModel
 from Database.Models.templates import Templates
-from Helper.whatsapp import send_message
 from uuid import UUID
 from Helper.oauth2 import get_current_user
 from apscheduler.schedulers.background import BackgroundScheduler
+from Celery.tasks import send_whatsapp_message
 
 scheduler = BackgroundScheduler()
 
@@ -71,17 +71,12 @@ def sendMessage(
         else:
             formatted_message = content
 
-        response = send_message(
-            current_user,
+        send_whatsapp_message.delay(
+            current_user.id,
             param.phone,
             formatted_message,
             file=file,
             file_type=file_type,
         )
 
-        if response and response["status_code"] != 200:
-            raise HTTPException(
-                status_code=response["status_code"], detail=response["message"]
-            )
-
-    return {"status_code": response["status_code"], "message": response["message"]}
+    return {"status_code": 200, "message": "success"}

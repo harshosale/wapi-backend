@@ -4,16 +4,16 @@ from Database.Models.users import Users
 from uuid import uuid4
 
 
-def send_message(current_user, mobile, message, file=None, file_type=None):
+def send_message(user_id, mobile, message, file=None, file_type=None):
 
     file_name = f"send_output_{uuid4()}.txt"
 
     if file_type == "image":
-        command = f"""npx mudslide@latest -c "/creds/{current_user.id}" send-image --caption "{message}" {mobile} "{file}"  > {file_name} """
+        command = f"""npx mudslide@latest -c "/creds/{user_id}" send-image --caption "{message}" {mobile} "{file}"  > {file_name} """
     elif file:
-        command = f"""npx mudslide@latest -c "/creds/{current_user.id}" send-file --type "{file_type}" --caption "{message}" {mobile} "{file}" > {file_name} """
+        command = f"""npx mudslide@latest -c "/creds/{user_id}" send-file --type "{file_type}" --caption "{message}" {mobile} "{file}" > {file_name} """
     else:
-        command = f"""npx mudslide@latest -c "/creds/{current_user.id}" send {mobile} "{message}" > {file_name} """
+        command = f"""npx mudslide@latest -c "/creds/{user_id}" send {mobile} "{message}" > {file_name} """
     os.system(command)
 
     status_code = 500
@@ -45,7 +45,7 @@ def send_message(current_user, mobile, message, file=None, file_type=None):
         os.remove(f"{file_name}")
 
     mark_api_call(
-        current_user.id,
+        user_id,
         "send_message",
         {
             parameter: value

@@ -6,6 +6,7 @@ services:
       - creds:/creds
       - files:/files
     depends_on:
+      - rabbitmq
       - postgres
       - redis
     command: uvicorn main:wapi --host 0.0.0.0 --port 8888 --reload
@@ -21,6 +22,44 @@ services:
     ports:
       - 8888:8888
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rabbitmq
+    ports:
+      - 5672:5672
+      - 15672:15672
+    environment:
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  celery_worker:
+    build: .
+    command: celery -A Celery.celery worker --pool=solo --loglevel=info
+    volumes:
+      - ./:/usr/src/wapi
+      - creds:/creds
+      - files:/files
+    depends_on:
+      - wapi
+    env_file:
+      - ./.env
+
+  flower:
+    build: .
+    command: celery -A Celery.celery flower --port=1111
+    volumes:
+      - ./:/usr/src/wapi
+      - creds:/creds
+      - files:/files
+    ports:
+      - 1111:1111
+    depends_on:
+      - celery_worker
+    env_file:
+      - ./.env
+
   redis:
     image: redis
     ports:
@@ -28,7 +67,6 @@ services:
 
   postgres:
     image: postgres
-    container_name: postgres
     ports:
       - 7777:5432
     environment:
@@ -40,7 +78,6 @@ services:
 
   postgres_test:
     image: postgres
-    container_name: postgres_test
     environment:
       POSTGRES_USER: ${DATABASE_USER}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
@@ -52,4 +89,8 @@ volumes:
   creds:
     driver: local
   files:
+    driver: local
+  rabbitmq_data:
+    driver: local
+  celery_data:
     driver: local

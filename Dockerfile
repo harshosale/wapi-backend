@@ -13,6 +13,7 @@ RUN apt install npm -y
 WORKDIR /usr/src/wapi
 
 COPY requirements.txt ./
+RUN pip install --upgrade pip
 RUN pip install --no-cache-dir --upgrade -r requirements.txt
 COPY . .
 

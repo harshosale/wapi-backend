@@ -30,37 +30,42 @@ class ApiCallCreateModel(BaseModel):
 
 
 def mark_api_call(user_id, name, params, status):
-    user = Users.select().where(Users.id == user_id, Users.status == 1).dicts().get()
+    if status[0] in ["2", "3"]:
+        user = (
+            Users.select().where(Users.id == user_id, Users.status == 1).dicts().get()
+        )
 
-    if (
-        user["fixed_price"]["message"]["used"]
-        == user["fixed_price"]["message"]["limit"]
-    ):
-        cost = user["variable_price"]["message"]["price"]
-        user["wallet"] -= user["variable_price"]["message"]["price"]
-        user["variable_price"]["message"]["used"] += 1
-    else:
-        cost = user["fixed_price"]["message"]["price"]
-        user["wallet"] -= user["fixed_price"]["message"]["price"]
-        user["fixed_price"]["message"]["used"] += 1
-        user["fixed_price"]["message"]["limit"] = user["fixed_price"]["message"]["used"]
+        if (
+            user["fixed_price"]["message"]["used"]
+            == user["fixed_price"]["message"]["limit"]
+        ):
+            cost = user["variable_price"]["message"]["price"]
+            user["wallet"] -= user["variable_price"]["message"]["price"]
+            user["variable_price"]["message"]["used"] += 1
+        else:
+            cost = user["fixed_price"]["message"]["price"]
+            user["wallet"] -= user["fixed_price"]["message"]["price"]
+            user["fixed_price"]["message"]["used"] += 1
+            user["fixed_price"]["message"]["limit"] = user["fixed_price"]["message"][
+                "used"
+            ]
 
-    if (user["wallet"] + user["credit_limit"]) < 0:
-        # if not user["type"] == "super_admin":
+        if (user["wallet"] + user["credit_limit"]) < 0:
+            # if not user["type"] == "super_admin":
 
-        # send alert
-        pass
+            # send alert
+            pass
 
-    ApiCalls.create(
-        **dict(
-            ApiCallCreateModel(
-                user_id=user_id, name=name, params=params, status=status, cost=cost
+        ApiCalls.create(
+            **dict(
+                ApiCallCreateModel(
+                    user_id=user_id, name=name, params=params, status=status, cost=cost
+                )
             )
         )
-    )
 
-    Users.update(
-        fixed_price=user["fixed_price"],
-        variable_price=user["variable_price"],
-        wallet=user["wallet"],
-    ).where(Users.id == user["id"], Users.status == user["status"]).execute()
+        Users.update(
+            fixed_price=user["fixed_price"],
+            variable_price=user["variable_price"],
+            wallet=user["wallet"],
+        ).where(Users.id == user["id"], Users.status == user["status"]).execute()
