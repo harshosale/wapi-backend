@@ -67,6 +67,6 @@ def logOutQR(
     logout_qr(user_id)
 
     if os.path.exists(f"/creds/{user_id}"):
-        os.rmdir(f"/creds/{user_id}")
+        os.removedirs(f"/creds/{user_id}")
 
     QRs.delete().where(QRs.user_id == user_id).execute()
