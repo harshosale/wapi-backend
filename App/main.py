@@ -2,7 +2,7 @@ from fastapi import FastAPI, status
 from Database.database import database
 from fastapi.middleware.cors import CORSMiddleware
 from Database.create_tables import create_not_existence_tables, create_super_admin
-from Routers import user, auth, qr, template, message, file, pan
+from Routers import user, auth, qr, template, message, file, pan, financials
 from Database.Models.roots import RootResponseModel
 from fastapi import FastAPI
 import time, sentry_sdk
@@ -66,3 +66,4 @@ wapi.include_router(message.router)
 wapi.include_router(qr.router)
 wapi.include_router(file.router)
 wapi.include_router(pan.router)
+wapi.include_router(financials.router)
