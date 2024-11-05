@@ -73,22 +73,24 @@ def rebalance(
         Users.update(
             wallet=(
                 (
-                    Payments.select(
-                        peewee.fn.SUM(Payments.amount * Payments.multiplier)
-                    )
-                    .where(Payments.user_id == user.id, Payments.status == 1)
-                    .dicts()
-                    .get_or_none()
-                )["sum"]
-                or 0
-            )
-            - (
-                (
-                    ApiCalls.select(peewee.fn.SUM(ApiCalls.cost))
-                    .where(ApiCalls.user_id == user.id)
-                    .dicts()
-                    .get_or_none()
-                )["sum"]
-                or 0
+                    (
+                        Payments.select(
+                            peewee.fn.SUM(Payments.amount * Payments.multiplier)
+                        )
+                        .where(Payments.user_id == user.id, Payments.status == 1)
+                        .dicts()
+                        .get_or_none()
+                    )["sum"]
+                    or 0
+                )
+                - (
+                    (
+                        ApiCalls.select(peewee.fn.SUM(ApiCalls.cost))
+                        .where(ApiCalls.user_id == user.id)
+                        .dicts()
+                        .get_or_none()
+                    )["sum"]
+                    or 0
+                )
             )
         ).where(Users.id == user.id).execute()
