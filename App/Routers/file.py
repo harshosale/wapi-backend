@@ -10,6 +10,14 @@ router = APIRouter(prefix="/files", tags=["File"])
 
 
 @router.get(
+    "/",
+    status_code=status.HTTP_200_OK,
+)
+def allFiles():
+    pass
+
+
+@router.get(
     "/{id}",
     status_code=status.HTTP_200_OK,
 )
